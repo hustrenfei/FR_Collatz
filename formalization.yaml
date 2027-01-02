@@ -1,0 +1,214 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# formalization.yaml v0.4 for the Palomar submission of hustrenfei/FR_Collatz.
+version: "v0.4"
+
+project:
+  name: "FR–Collatz Formalization: Decoupling-by-Bisection and Layer Topology"
+  description: >-
+    A two-part Lean 4 formalization of the FR (Function-of-R) representation
+    n = 2Q + R of Collatz dynamics. Part I formalizes the FR transition and its
+    pointwise equivalence with Collatz iteration, the monotonicity of the
+    potential x = Q/R, exclusion of non-trivial cycles staying in Q > 0, the
+    finite-state pigeonhole bridge from boundedness to arrival at Q = 0, and
+    the conditional implication: the Concavity Conjecture for the FR
+    Phase-Transition Function together with the conjecture on Limit Truncation
+    of FR Potential Function x = Q/R implies the Collatz conjecture. Part II
+    formalizes dyadic layers [2^m, 2^(m+1)), level-wise residence counts,
+    inflow/outflow conservation, and a conditional convergence theorem from an
+    explicit level-wise maximum residence bound, boundedness of the orbit, and
+    finite verification below 2^68. The named conjectures are open hypotheses
+    represented as Prop-valued definitions, not axioms, and the Collatz
+    conjecture is not proved unconditionally.
+  authors:
+    - "Fei Ren"
+    - "Fuwen Ren"
+  license: "MIT"
+  responsible_maintainers:
+    - "Fei Ren"
+
+classification:
+  arxiv: ["math.NT", "math.DS"]
+  msc2020: ["11B83", "37P99", "03B35"]
+
+sources:
+  - title: >-
+      FR (Function-of-R) Decoupling-by-Bisection Framework: Discrete Dynamical
+      Analysis of the Collatz Map
+    authors:
+      - "Fei Ren"
+      - "Fuwen Ren"
+    id: "papers/FR_Framework_2026-12-28.pdf"
+    type: "paper"
+    location: "Part I; Sections 3-8; 28 December 2026 version, 33 pages"
+    relationship: "adapts"
+    note: >-
+      Primary mathematical source for Part I. The Lean development makes the
+      FR definitions and the two conjectural inputs precise as Prop-valued
+      definitions, proves the supporting dynamics and cycle exclusion, and
+      proves the conditional implication from the two conjectures to the
+      Collatz conjecture. Formal statements use explicit Lean encodings (for
+      example fr_concavity_bound and fr_limit_truncation) and are not claimed
+      to be verbatim transcriptions of the manuscript.
+    license: "The author-supplied manuscript is not covered by the repository MIT license."
+  - title: >-
+      Continuation of the FR (Function-of-R) Decoupling-by-Bisection Framework:
+      A Study of the Collatz Map Based on Level-Topology
+    authors:
+      - "Fei Ren"
+      - "Wei Ren"
+    id: "papers/FR_Level_Topology_2026-11-23.pdf"
+    type: "paper"
+    location: "Part II; Sections 3-5; 23 November 2026 version, 15 pages"
+    relationship: "adapts"
+    note: >-
+      Primary mathematical source for Part II. The Lean file formalizes dyadic
+      layers, residence counts, finite-prefix flow conservation, and the
+      conditional convergence theorem. The general theorem keeps an explicit
+      quantitative small-constant condition 559*C < 2^59 and boundedness as
+      hypotheses. The finite scan, statistical fits, and plots are not
+      formalized.
+    license: "The author-supplied manuscript is not covered by the repository MIT license."
+  - title: "Convergence verification of the Collatz problem"
+    authors:
+      - "D. Bařina"
+    id: "The Journal of Supercomputing 77(3), 2681-2688 (2021)"
+    type: "paper"
+    location: "Finite verification below 2^68"
+    relationship: "background"
+    note: >-
+      Cited by the manuscripts for finite verification. No exhaustive
+      computation below 2^68 is replayed or proved in Lean; its conclusion is
+      the explicit hypothesis p2_verifiedBelow (2^68) of the Part II theorem.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    The submitted Comparator configuration checks two conditional headline
+    theorems: collatzConjecture_of_conjectures (Part I) and
+    p2_reaches_one_conditional (Part II). In Part I the hypotheses are the
+    Prop-valued definitions concavityConjecture and limitTruncationConjecture;
+    the theorem proves the Collatz conjecture for every positive integer from
+    those hypotheses. This is not an unconditional proof of Collatz. In Part
+    II the hypotheses are p2_residenceBound C for a concrete C with
+    559*C < 2^59, p2_verifiedBelow (2^68), and boundedness fr_bounded of the
+    standard FR orbit. The Part II statement does not formalize the numerical
+    experiments, regression fits, or Fourier analysis. Other definitions and
+    lemmas in Solution.lean support these proofs; Challenge.lean contains the
+    complete statement interface and two deliberate sorry placeholders, which
+    are excluded from the proof counts.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "collatzConjecture_of_conjectures"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+    - declaration: "p2_reaches_one_conditional"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator.json"
+      literature_dependencies:
+        - statement: >-
+            Every positive integer below 2^68 reaches 1 under Collatz
+            iteration; used only as the explicit hypothesis
+            p2_verifiedBelow (2^68), not as a proved Lean theorem or axiom.
+          source: "Convergence verification of the Collatz problem (Bařina, 2021)"
+
+automation:
+  methods:
+    - method: "manual"
+      models: []
+      framework: "n/a"
+      tool_setup: >-
+        Human authors developed the FR framework, wrote the two manuscripts,
+        and produced the original Lean formalization.
+      prompting_notes: "n/a"
+    - method: "agent"
+      models: ["deepseek-flash"]
+      framework: "DeepSeek Harness"
+      tool_setup: >-
+        AI coding agent operating Lean 4.37.0-rc1, Mathlib, the Lean 4 VS Code
+        extension, Lake, and Git. Under human direction it audited and repaired
+        proofs, added the second-paper formalization and conditional finale,
+        ported the development to Lean modules, and prepared the Palomar
+        Comparator packaging.
+      cost:
+        wall_time: "Not tracked"
+        spend_usd: "Subscription-based; not tracked"
+        hardware: "Local Windows workstation"
+      prompting_notes: >-
+        Author-directed iterative requests: formalize Part II on top of Part I;
+        replace an over-strong pigeonhole hypothesis with a boundedness bridge;
+        remove warnings; organize the two parts in English comments; establish
+        the conditional Collatz consequence; and configure Palomar
+        verification. Every proposed Lean change was checked with Lean.
+  spend_usd: "Not tracked"
+  notes: >-
+    People remain responsible for the mathematics, claims, source choices, and
+    submission. Material automated assistance is disclosed above. Lean's
+    kernel, axiom audit, and Comparator (run by Palomar) determine only
+    whether the stated conditional theorems are proved from their explicit
+    hypotheses using permitted axioms.
+
+fidelity:
+  divergences: >-
+    The formal development is an adaptation of the two manuscripts rather than
+    a line-by-line transcription. The conjectures are explicit Prop-valued
+    Lean definitions; they are hypotheses, never axioms. Part II fixes the
+    general convergence theorem for an explicit quantitative residence bound
+    p2_residenceBound C together with 559*C < 2^59 and orbit boundedness, and
+    does not derive orbit boundedness or the finite verification below 2^68
+    from the residence conjecture. The empirical candidate C = 5 is provided
+    only as the separate proposition p2_empiricalBoundFive and the corollary
+    p2_reaches_one_conditional_five. Tables, numerical scanning, regression
+    fits, and Fourier plots in the papers are not formalized. Known gaps in
+    the research programme include the proof of the conjectures themselves;
+    the formal conditional results do not resolve them.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Not externally peer reviewed. The work has been checked by Lean
+    type-checking and axiom audits by the authors and an AI assistant;
+    Palomar editorial review has not yet taken place.
+
+alignment:
+  namespace: "global declarations in modules Challenge and Solution"
+  statements:
+    - source: >-
+        Part I, conditional finale: the Concavity Conjecture for the FR
+        Phase-Transition Function and the conjecture on Limit Truncation of
+        FR Potential Function x = Q/R imply the Collatz conjecture.
+      lean: "collatzConjecture_of_conjectures"
+      module: "Solution"
+      status: "proved, conditional on two explicit conjectures"
+      note: >-
+        The limit-truncation hypothesis supplies a first crossing for odd
+        n >= 5; the concavity bound forces the crossing parameter r <= 14; the
+        crossing state represents 3r-2 <= 40 and finitely many cases are
+        checked by ordinary kernel reduction; even integers are reduced to
+        n/2 by strong induction. The conjectures themselves remain open.
+    - source: >-
+        Part II, conditional convergence theorem from a level-wise residence
+        bound, finite verification, and boundedness.
+      lean: "p2_reaches_one_conditional"
+      module: "Solution"
+      status: "proved, conditional on explicit hypotheses"
+      note: >-
+        Uses weighted potential descent over layers, a finite geometric tail
+        bound, finite-state pigeonhole for bounded orbits, exclusion of
+        cycles in Q > 0, and the explicit hypotheses rather than any custom
+        axiom.
+
+acknowledgements: >-
+  Built with Lean 4, Mathlib, and Lake's Comparator. Layout follows the
+  Palomar starter template and submission policy. The authors credit the Lean
+  community for the tooling and library infrastructure.

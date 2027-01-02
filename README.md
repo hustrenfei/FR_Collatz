@@ -58,7 +58,11 @@ chaotic iteration is broken open, and a new monotone structure appears.
 
 | Path | Description |
 | --- | --- |
-| [`FR_Collatz.lean`](FR_Collatz.lean) | Complete Lean 4 source (3,448 lines), covering the FR framework (Part I) and its layer-topology continuation (Part II). |
+| [`Solution.lean`](Solution.lean) | Complete Lean 4 proof development (3,490 lines), covering the FR framework (Part I) and its layer-topology continuation (Part II). |
+| [`Challenge.lean`](Challenge.lean) | Short independent statement surface for Lean's Comparator: definitions plus two conditional headline theorems with deliberate `sorry` holes. |
+| [`FR_Collatz.lean`](FR_Collatz.lean) | Thin root module re-exporting the proof development. |
+| [`comparator.json`](comparator.json) | Comparator configuration naming the two compared theorems and permitted standard axioms. |
+| [`formalization.yaml`](formalization.yaml) | Palomar metadata: provenance, sources, scope, axioms, automation disclosure, fidelity, and review status. |
 | [`papers/FR_Framework_2026-12-28.pdf`](papers/FR_Framework_2026-12-28.pdf) | **Part I:** *FR (Function-of-R) Decoupling-by-Bisection Framework: Discrete Dynamical Analysis of the Collatz Map*. Fei Ren and Fuwen Ren, 28 December 2026, 33 pages. |
 | [`papers/FR_Level_Topology_2026-11-23.pdf`](papers/FR_Level_Topology_2026-11-23.pdf) | **Part II — continuation:** *Continuation of the FR (Function-of-R) Decoupling-by-Bisection Framework: A Study of the Collatz Map Based on Level-Topology*. Fei Ren and Wei Ren, 23 November 2026, 15 pages. |
 | [`LICENSE`](LICENSE) | MIT license for the Lean source. The separately authored PDF manuscripts are not covered by MIT; see [License](#license). |
@@ -115,22 +119,46 @@ The continuation reuses the FR state transition and studies dyadic layers
 
 ## Checking the formalization
 
-`FR_Collatz.lean` is a single source file importing Mathlib. The local
-development workspace uses `leanprover/lean4:v4.26.0`; this repository does not
-yet pin a Lake manifest or include CI.
-
-To type-check it inside an existing Lake project with a compatible Mathlib
-already fetched and built, run:
+The repository is a self-contained Lake project pinned to
+`leanprover/lean4:v4.37.0-rc1` and Mathlib `v4.37.0-rc1`, with the dependency
+revision committed in [`lake-manifest.json`](lake-manifest.json). It can be
+built directly:
 
 ```bash
-lake env lean /absolute/path/to/FR_Collatz.lean
+lake exe cache get
+lake build
 ```
 
-Useful axiom-audit commands after importing the compiled module are:
+For Palomar's independent proof check, `Challenge.lean` states the two
+conditional headline theorems without importing the project's proof code.
+`Solution.lean` proves the same declarations, and `comparator.json` configures
+Lean's bundled `lake comparator` to compare them:
+
+```bash
+lake comparator --config comparator.json
+```
+
+The published configuration compares:
+
+- `collatzConjecture_of_conjectures`: the two Part I conjectures imply the
+  Collatz conjecture;
+- `p2_reaches_one_conditional`: the Part II conditional convergence theorem
+  with explicit residence-bound, finite-verification, and boundedness
+  hypotheses.
+
+The permitted axioms are exactly Lean's standard `propext`, `Quot.sound`, and
+`Classical.choice`. The two `sorry` warnings in `Challenge.lean` are the
+deliberate statement holes expected by Comparator; the proof development in
+`Solution.lean` contains no `sorry`.
+
+Useful axiom-audit commands after building the project are:
 
 ```lean
+lake env lean --stdin <<'EOF'
+import Solution
 #print axioms collatzConjecture_of_conjectures
-#print axioms p2_reaches_one_conditional_five
+#print axioms p2_reaches_one_conditional
+EOF
 ```
 
 ## Collaboration and feedback
@@ -193,8 +221,12 @@ this license; their copyrights remain with their respective authors.
 
 ### 仓库内容
 
-- [`FR_Collatz.lean`](FR_Collatz.lean)：3,448 行完整 Lean 4 源码，包含 Part I
+- [`Solution.lean`](Solution.lean)：3,490 行完整 Lean 4 证明源码，包含 Part I
   （FR 框架、Lyapunov 势函数、循环排除与条件归约）以及 Part II（层拓扑续篇）。
+- [`Challenge.lean`](Challenge.lean)：供 Comparator 独立审阅的简短陈述文件；
+  其中两个 `sorry` 是 Comparator 要求的声明占位符，证明代码中没有 `sorry`。
+- [`comparator.json`](comparator.json)、[`formalization.yaml`](formalization.yaml)：
+  Palomar 比较器配置与形式化元数据。
 - [`FR_Framework_2026-12-28.pdf`](papers/FR_Framework_2026-12-28.pdf)：Part I
   配套论文 *FR (Function-of-R) Decoupling-by-Bisection Framework: Discrete
   Dynamical Analysis of the Collatz Map*（Fei Ren、Fuwen Ren，2026-12-28，33 页）。
@@ -206,13 +238,20 @@ this license; their copyrights remain with their respective authors.
 
 ### 验证与许可
 
-Lean 源码中没有 `sorry`、`admit` 或自定义 `axiom`；开放猜想以 `Prop` 形式保留，
+Lean 证明源码中没有 `sorry`、`admit` 或自定义 `axiom`；开放猜想以 `Prop` 形式保留，
 论文中的数值扫描、拟合、图表与 `2^68` 以下有限验证没有在 Lean 源码中重新计算。
-本地开发环境为 `leanprover/lean4:v4.26.0`，可在已配置 Mathlib 的 Lake 项目中运行：
+仓库现已固定为 Lake 项目，工具链为 `leanprover/lean4:v4.37.0-rc1`，Mathlib 为
+`v4.37.0-rc1`，可直接运行：
 
 ```bash
-lake env lean /absolute/path/to/FR_Collatz.lean
+lake build
+lake comparator --config comparator.json
 ```
+
+提交 Palomar 时应使用提交后的完整 40 位 Git commit SHA，并选择仓库根目录的
+`comparator.json`；Palomar 在 Linux 沙箱中独立重建 Challenge 与 Solution，
+比较定理类型、检查公理，并重放证明到内核。普通 `lake build` 通过不等同于
+Palomar 已完成审核或登记。
 
 Lean 源码采用 [MIT License](LICENSE)；两篇 PDF 为独立署名论文，不在 MIT 许可
 范围内，版权归各自作者所有。
