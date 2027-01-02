@@ -58,7 +58,7 @@ chaotic iteration is broken open, and a new monotone structure appears.
 
 | Path | Description |
 | --- | --- |
-| [`Solution.lean`](Solution.lean) | Complete Lean 4 proof development (3,490 lines), covering the FR framework (Part I) and its layer-topology continuation (Part II). |
+| [`Solution.lean`](Solution.lean) | Complete Lean 4 proof development (3,495 lines), covering the FR framework (Part I) and its layer-topology continuation (Part II). |
 | [`Challenge.lean`](Challenge.lean) | Short independent statement surface for Lean's Comparator: definitions plus two conditional headline theorems with deliberate `sorry` holes. |
 | [`FR_Collatz.lean`](FR_Collatz.lean) | Thin root module re-exporting the proof development. |
 | [`comparator.json`](comparator.json) | Comparator configuration naming the two compared theorems and permitted standard axioms. |
@@ -221,7 +221,7 @@ this license; their copyrights remain with their respective authors.
 
 ### 仓库内容
 
-- [`Solution.lean`](Solution.lean)：3,490 行完整 Lean 4 证明源码，包含 Part I
+- [`Solution.lean`](Solution.lean)：3,495 行完整 Lean 4 证明源码，包含 Part I
   （FR 框架、Lyapunov 势函数、循环排除与条件归约）以及 Part II（层拓扑续篇）。
 - [`Challenge.lean`](Challenge.lean)：供 Comparator 独立审阅的简短陈述文件；
   其中两个 `sorry` 是 Comparator 要求的声明占位符，证明代码中没有 `sorry`。

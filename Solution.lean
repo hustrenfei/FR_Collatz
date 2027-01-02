@@ -201,15 +201,18 @@ def fr_block_diff (s : FRState) : ℤ := (s.Q : ℤ) - (s.R : ℤ)
 
 @[expose]
 def fr_iter (s : FRState) (k : Nat) : FRState :=
-  match k with
-  | 0 => s
-  | k + 1 => fr_step (fr_iter s k)
+  Nat.rec s (fun _ ih => fr_step ih) k
 
 @[expose]
 def collatz_iter (n : Nat) (k : Nat) : Nat :=
-  match k with
-  | 0 => n
-  | k + 1 => collatz (collatz_iter n k)
+  Nat.rec n (fun _ ih => collatz ih) k
+
+@[simp] theorem fr_iter_zero (s : FRState) : fr_iter s 0 = s := rfl
+@[simp] theorem fr_iter_succ (s : FRState) (k : Nat) :
+    fr_iter s (k + 1) = fr_step (fr_iter s k) := rfl
+@[simp] theorem collatz_iter_zero (n : Nat) : collatz_iter n 0 = n := rfl
+@[simp] theorem collatz_iter_succ (n k : Nat) :
+    collatz_iter n (k + 1) = collatz (collatz_iter n k) := rfl
 
 theorem fr_iter_equiv (n : Nat) (s : FRState) (h_decomp : fr_decomp n s) (k : Nat) :
   fr_decomp (collatz_iter n k) (fr_iter s k) := by
@@ -657,7 +660,8 @@ theorem fr_iter_add (s : FRState) (a b : Nat) :
   | zero =>
     simp [fr_iter]
   | succ b ih =>
-    simp [fr_iter, ih]
+    rw [show a + (b + 1) = a + b + 1 by omega]
+    simp [ih]
 
 theorem repeat_implies_cycle (s : FRState) (k m : Nat)
   (hkm : k < m) (heq : fr_iter s k = fr_iter s m) :
@@ -734,7 +738,8 @@ theorem collatz_iter_add (n : Nat) (a b : Nat) :
   | zero =>
     simp [collatz_iter]
   | succ b ih =>
-    simp [collatz_iter, ih]
+    rw [show a + (b + 1) = a + b + 1 by omega]
+    simp [ih]
 
 theorem repeat_state_gives_collatz_cycle (s : FRState) (n : Nat) (_h_valid : fr_valid s)
   (h : fr_decomp n s) :
@@ -2404,10 +2409,10 @@ theorem p2_collatz_step_leaves_layer {m n : Nat} (hm : 1 ≤ m)
 /-- Number of times among `t = 0, …, T-1` that `collatz_iter n t` belongs
 to layer `m`.  This is the paper's layer residence count truncated at time `T`. -/
 @[expose]
-def p2_visits (m n : Nat) : Nat → Nat
-  | 0 => 0
-  | T + 1 => p2_visits m n T +
-      if p2_inLayer m (collatz_iter n T) then 1 else 0
+def p2_visits (m n : Nat) (T : Nat) : Nat :=
+  Nat.rec 0
+    (fun t ih => ih + if p2_inLayer m (collatz_iter n t) then 1 else 0)
+    T
 
 /-- Number of single-step entrances into layer `m` among `t < T`. -/
 @[expose]
@@ -2875,7 +2880,7 @@ theorem p2_log2_collatz_iter_le (n : Nat) (hn : 0 < n) :
   induction k with
   | zero => simp [collatz_iter]
   | succ k ih =>
-      rw [collatz_iter]
+      rw [collatz_iter_succ]
       have hpos := p2_collatz_iter_pos hn k
       have hstep := p2_log2_collatz_le hpos
       omega

@@ -32,9 +32,7 @@ def collatz (n : Nat) : Nat :=
 /-- Iteration of `collatz`, with `collatz_iter n 0 = n`. -/
 @[expose]
 def collatz_iter (n : Nat) (k : Nat) : Nat :=
-  match k with
-  | 0 => n
-  | k + 1 => collatz (collatz_iter n k)
+  Nat.rec n (fun _ ih => collatz ih) k
 
 /-- The three-branch FR state transition rule on raw coordinates. -/
 @[expose]
@@ -53,9 +51,7 @@ def fr_step (s : FRState) : FRState := fr_step_raw s.Q s.R
 /-- Iteration of the FR transition. -/
 @[expose]
 def fr_iter (s : FRState) (k : Nat) : FRState :=
-  match k with
-  | 0 => s
-  | k + 1 => fr_step (fr_iter s k)
+  Nat.rec s (fun _ ih => fr_step ih) k
 
 /-- Initial FR state of an odd integer: `Q = (n-1)/2` and `R = 1`. -/
 @[expose]
@@ -140,10 +136,10 @@ instance (m n : Nat) : Decidable (p2_inLayer m n) := by
 
 /-- Number of visits to layer `m` among the first `T` orbit values. -/
 @[expose]
-def p2_visits (m n : Nat) : Nat → Nat
-  | 0 => 0
-  | T + 1 => p2_visits m n T +
-      if p2_inLayer m (collatz_iter n T) then 1 else 0
+def p2_visits (m n : Nat) (T : Nat) : Nat :=
+  Nat.rec 0
+    (fun t ih => ih + if p2_inLayer m (collatz_iter n t) then 1 else 0)
+    T
 
 /-- The FR size `Q + R`. -/
 @[expose]
